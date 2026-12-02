@@ -1,0 +1,157 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Baseball player profile with anthropometric attributes and position info",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 150 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "height": { "type": "number" },
+        "weight": { "type": "number" },
+        "birth": { "type": "string", "maxLength": 20 },
+        "playerTier": { "type": "string", "maxLength": 30 },
+        "position": { "type": "string", "maxLength": 30 },
+        "throwsBats": { "type": "string", "maxLength": 30 },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["uid", "name", "email"]
+    },
+    "WorkoutRecord": {
+      "title": "WorkoutRecord",
+      "description": "Stored baseball training analysis history item and score",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "sessionId": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "maxLength": 50 },
+        "time": { "type": "string", "maxLength": 50 },
+        "exerciseName": { "type": "string", "maxLength": 100 },
+        "exerciseType": { "type": "string", "maxLength": 50 },
+        "baseballCategory": { "type": "string", "maxLength": 50 },
+        "reps": { "type": "number" },
+        "targetReps": { "type": "number" },
+        "score": { "type": "number" },
+        "kneeAngleAccuracy": { "type": "number" },
+        "spineSymmetry": { "type": "number" },
+        "durationSeconds": { "type": "number" },
+        "peakSpeed": { "type": "number" },
+        "weightShift": { "type": "number" },
+        "injuryRiskLevel": { "type": "string", "maxLength": 20 },
+        "note": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "exerciseName", "score"]
+    },
+    "MotionSession": {
+      "title": "MotionSession",
+      "description": "Baseball biomechanical motion analysis session summary",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "baseballCategory": { "type": "string", "maxLength": 50 },
+        "recordedAt": { "type": "string", "maxLength": 50 },
+        "durationSeconds": { "type": "number" },
+        "overallScore": { "type": "number" },
+        "romScore": { "type": "number" },
+        "stabilityScore": { "type": "number" },
+        "smoothnessScore": { "type": "number" },
+        "bilateralSymmetryPercent": { "type": "number" },
+        "maxComVelocity": { "type": "number" },
+        "avgComVelocity": { "type": "number" },
+        "maxPelvicDisplacement": { "type": "number" },
+        "avgPelvicVelocity": { "type": "number" },
+        "hipRotationAngle": { "type": "number" },
+        "peakSwingOrArmSpeed": { "type": "number" },
+        "weightShiftDistance": { "type": "number" },
+        "releaseOrImpactHeightRatio": { "type": "number" },
+        "injuryRiskLevel": { "type": "string", "maxLength": 20 },
+        "injuryRiskNote": { "type": "string", "maxLength": 300 },
+        "geminiFeedback": { "type": "string", "maxLength": 4000 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "overallScore"]
+    },
+    "DrillTask": {
+      "title": "DrillTask",
+      "description": "Personalized weekly baseball training drill checklist item",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 150 },
+        "targetArea": { "type": "string", "maxLength": 100 },
+        "setsReps": { "type": "string", "maxLength": 80 },
+        "category": { "type": "string", "maxLength": 50 },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "title", "completed"]
+    },
+    "CoachNote": {
+      "title": "CoachNote",
+      "description": "Timestamped coach or player comment attached to an analysis session",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "sessionId": { "type": "string", "maxLength": 128 },
+        "timestampSec": { "type": "number" },
+        "authorName": { "type": "string", "maxLength": 80 },
+        "authorRole": { "type": "string", "maxLength": 20 },
+        "text": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "sessionId", "timestampSec", "text"]
+    },
+    "RosterPlayer": {
+      "title": "RosterPlayer",
+      "description": "Team roster athlete managed within team/coach mode",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 80 },
+        "jerseyNumber": { "type": "string", "maxLength": 10 },
+        "position": { "type": "string", "maxLength": 30 },
+        "throwsBats": { "type": "string", "maxLength": 30 },
+        "tier": { "type": "string", "maxLength": 30 },
+        "lastScore": { "type": "number" },
+        "injuryRiskLevel": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "name", "position"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile and baseball player anthropometric measurements"
+    },
+    "/users/{userId}/workouts/{workoutId}": {
+      "schema": { "$ref": "#/entities/WorkoutRecord" },
+      "description": "Historical baseball motion training log records per user"
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/MotionSession" },
+      "description": "Baseball motion analysis sessions and AI feedback records"
+    },
+    "/users/{userId}/drills/{drillId}": {
+      "schema": { "$ref": "#/entities/DrillTask" },
+      "description": "Weekly personalized training drill checklist items per user"
+    },
+    "/users/{userId}/coachNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/CoachNote" },
+      "description": "Timestamped coach comments for specific sessions"
+    },
+    "/users/{userId}/roster/{playerId}": {
+      "schema": { "$ref": "#/entities/RosterPlayer" },
+      "description": "Team roster athletes managed by the coach or player"
+    }
+  }
+}

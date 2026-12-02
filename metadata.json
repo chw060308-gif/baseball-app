@@ -1,0 +1,11 @@
+{
+  "name": "동작분석 AI 스튜디오",
+  "description": "AI 기반 실시간 자세 측정, 관절 각도 트래킹 & 맞춤형 폼 분석 피트니스 코칭 시스템",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

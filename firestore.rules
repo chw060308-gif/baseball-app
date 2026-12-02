@@ -1,0 +1,221 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened Primitive Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation helper for UserProfile
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'name', 'email']) &&
+        data.keys().hasOnly([
+          'uid', 'name', 'email', 'phone', 'height', 'weight', 'birth',
+          'playerTier', 'position', 'throwsBats', 'createdAt', 'updatedAt'
+        ]) &&
+        data.uid is string && data.uid == request.auth.uid &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+        data.email is string && data.email.size() > 0 && data.email.size() <= 150 &&
+        (!('phone' in data) || (data.phone is string && data.phone.size() <= 30)) &&
+        (!('height' in data) || data.height is number) &&
+        (!('weight' in data) || data.weight is number) &&
+        (!('birth' in data) || (data.birth is string && data.birth.size() <= 20)) &&
+        (!('playerTier' in data) || (data.playerTier is string && data.playerTier.size() <= 30)) &&
+        (!('position' in data) || (data.position is string && data.position.size() <= 30)) &&
+        (!('throwsBats' in data) || (data.throwsBats is string && data.throwsBats.size() <= 30)) &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 60)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 60));
+    }
+
+    // Validation helper for WorkoutRecord
+    function isValidWorkout(data) {
+      return data.keys().hasAll(['id', 'userId', 'exerciseName', 'score']) &&
+        data.keys().hasOnly([
+          'id', 'userId', 'sessionId', 'date', 'time', 'exerciseName', 'exerciseType', 'baseballCategory',
+          'reps', 'targetReps', 'score', 'kneeAngleAccuracy', 'spineSymmetry',
+          'durationSeconds', 'peakSpeed', 'weightShift', 'injuryRiskLevel', 'note', 'createdAt'
+        ]) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.userId is string && data.userId == request.auth.uid &&
+        data.exerciseName is string && data.exerciseName.size() <= 100 &&
+        data.score is number &&
+        (!('sessionId' in data) || (data.sessionId is string && data.sessionId.size() <= 128)) &&
+        (!('date' in data) || (data.date is string && data.date.size() <= 50)) &&
+        (!('time' in data) || (data.time is string && data.time.size() <= 50)) &&
+        (!('exerciseType' in data) || (data.exerciseType is string && data.exerciseType.size() <= 50)) &&
+        (!('baseballCategory' in data) || (data.baseballCategory is string && data.baseballCategory.size() <= 50)) &&
+        (!('reps' in data) || data.reps is number) &&
+        (!('targetReps' in data) || data.targetReps is number) &&
+        (!('kneeAngleAccuracy' in data) || data.kneeAngleAccuracy is number) &&
+        (!('spineSymmetry' in data) || data.spineSymmetry is number) &&
+        (!('durationSeconds' in data) || data.durationSeconds is number) &&
+        (!('peakSpeed' in data) || data.peakSpeed is number) &&
+        (!('weightShift' in data) || data.weightShift is number) &&
+        (!('injuryRiskLevel' in data) || (data.injuryRiskLevel is string && data.injuryRiskLevel.size() <= 20)) &&
+        (!('note' in data) || (data.note is string && data.note.size() <= 500)) &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 60));
+    }
+
+    // Validation helper for MotionSession
+    function isValidSession(data) {
+      return data.keys().hasAll(['id', 'userId', 'overallScore']) &&
+        data.keys().hasOnly([
+          'id', 'userId', 'baseballCategory', 'recordedAt', 'durationSeconds', 'overallScore',
+          'romScore', 'stabilityScore', 'smoothnessScore', 'bilateralSymmetryPercent',
+          'maxComVelocity', 'avgComVelocity', 'maxPelvicDisplacement', 'avgPelvicVelocity',
+          'hipRotationAngle', 'peakSwingOrArmSpeed', 'weightShiftDistance',
+          'releaseOrImpactHeightRatio', 'injuryRiskLevel', 'injuryRiskNote',
+          'geminiFeedback', 'createdAt'
+        ]) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.userId is string && data.userId == request.auth.uid &&
+        data.overallScore is number &&
+        (!('baseballCategory' in data) || (data.baseballCategory is string && data.baseballCategory.size() <= 50)) &&
+        (!('recordedAt' in data) || (data.recordedAt is string && data.recordedAt.size() <= 50)) &&
+        (!('durationSeconds' in data) || data.durationSeconds is number) &&
+        (!('romScore' in data) || data.romScore is number) &&
+        (!('stabilityScore' in data) || data.stabilityScore is number) &&
+        (!('smoothnessScore' in data) || data.smoothnessScore is number) &&
+        (!('bilateralSymmetryPercent' in data) || data.bilateralSymmetryPercent is number) &&
+        (!('maxComVelocity' in data) || data.maxComVelocity is number) &&
+        (!('avgComVelocity' in data) || data.avgComVelocity is number) &&
+        (!('maxPelvicDisplacement' in data) || data.maxPelvicDisplacement is number) &&
+        (!('avgPelvicVelocity' in data) || data.avgPelvicVelocity is number) &&
+        (!('hipRotationAngle' in data) || data.hipRotationAngle is number) &&
+        (!('peakSwingOrArmSpeed' in data) || data.peakSwingOrArmSpeed is number) &&
+        (!('weightShiftDistance' in data) || data.weightShiftDistance is number) &&
+        (!('releaseOrImpactHeightRatio' in data) || data.releaseOrImpactHeightRatio is number) &&
+        (!('injuryRiskLevel' in data) || (data.injuryRiskLevel is string && data.injuryRiskLevel.size() <= 20)) &&
+        (!('injuryRiskNote' in data) || (data.injuryRiskNote is string && data.injuryRiskNote.size() <= 300)) &&
+        (!('geminiFeedback' in data) || (data.geminiFeedback is string && data.geminiFeedback.size() <= 4000)) &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 60));
+    }
+
+    // Validation helper for DrillTask
+    function isValidDrill(data) {
+      return data.keys().hasAll(['id', 'userId', 'title', 'completed']) &&
+        data.keys().hasOnly([
+          'id', 'userId', 'title', 'targetArea', 'setsReps', 'category', 'completed', 'createdAt'
+        ]) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.userId is string && data.userId == request.auth.uid &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 150 &&
+        data.completed is bool &&
+        (!('targetArea' in data) || (data.targetArea is string && data.targetArea.size() <= 100)) &&
+        (!('setsReps' in data) || (data.setsReps is string && data.setsReps.size() <= 80)) &&
+        (!('category' in data) || (data.category is string && data.category.size() <= 50)) &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 60));
+    }
+
+    // Validation helper for CoachNote
+    function isValidCoachNote(data) {
+      return data.keys().hasAll(['id', 'userId', 'sessionId', 'timestampSec', 'text']) &&
+        data.keys().hasOnly([
+          'id', 'userId', 'sessionId', 'timestampSec', 'authorName', 'authorRole', 'text', 'createdAt'
+        ]) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.userId is string && data.userId == request.auth.uid &&
+        data.sessionId is string && data.sessionId.size() <= 128 &&
+        data.timestampSec is number &&
+        data.text is string && data.text.size() > 0 && data.text.size() <= 500 &&
+        (!('authorName' in data) || (data.authorName is string && data.authorName.size() <= 80)) &&
+        (!('authorRole' in data) || (data.authorRole is string && data.authorRole.size() <= 20)) &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 60));
+    }
+
+    // Validation helper for RosterPlayer
+    function isValidRosterPlayer(data) {
+      return data.keys().hasAll(['id', 'userId', 'name', 'position']) &&
+        data.keys().hasOnly([
+          'id', 'userId', 'name', 'jerseyNumber', 'position', 'throwsBats', 'tier',
+          'lastScore', 'injuryRiskLevel', 'createdAt'
+        ]) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.userId is string && data.userId == request.auth.uid &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 80 &&
+        data.position is string && data.position.size() <= 30 &&
+        (!('jerseyNumber' in data) || (data.jerseyNumber is string && data.jerseyNumber.size() <= 10)) &&
+        (!('throwsBats' in data) || (data.throwsBats is string && data.throwsBats.size() <= 30)) &&
+        (!('tier' in data) || (data.tier is string && data.tier.size() <= 30)) &&
+        (!('lastScore' in data) || data.lastScore is number) &&
+        (!('injuryRiskLevel' in data) || (data.injuryRiskLevel is string && data.injuryRiskLevel.size() <= 20)) &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 60));
+    }
+
+    // User Profile Documents & Subcollections
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow create: if isValidId(userId) && isOwner(userId) && isValidUser(incoming());
+      allow update: if isValidId(userId) && isOwner(userId) && isValidUser(incoming()) && incoming().uid == existing().uid;
+      allow delete: if false;
+
+      // Subcollection: Workouts
+      match /workouts/{workoutId} {
+        allow get: if isValidId(userId) && isOwner(userId) && isValidId(workoutId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId) && isOwner(userId) && isValidId(workoutId) && isValidWorkout(incoming());
+        allow update: if isValidId(userId) && isOwner(userId) && isValidId(workoutId) && isValidWorkout(incoming()) && incoming().userId == existing().userId;
+        allow delete: if isValidId(userId) && isOwner(userId) && isValidId(workoutId);
+      }
+
+      // Subcollection: Motion Analysis Sessions
+      match /sessions/{sessionId} {
+        allow get: if isValidId(userId) && isOwner(userId) && isValidId(sessionId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId) && isOwner(userId) && isValidId(sessionId) && isValidSession(incoming());
+        allow update: if false;
+        allow delete: if isValidId(userId) && isOwner(userId) && isValidId(sessionId);
+      }
+
+      // Subcollection: Personalized Training Drills
+      match /drills/{drillId} {
+        allow get: if isValidId(userId) && isOwner(userId) && isValidId(drillId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId) && isOwner(userId) && isValidId(drillId) && isValidDrill(incoming());
+        allow update: if isValidId(userId) && isOwner(userId) && isValidId(drillId) && isValidDrill(incoming()) && incoming().userId == existing().userId;
+        allow delete: if isValidId(userId) && isOwner(userId) && isValidId(drillId);
+      }
+
+      // Subcollection: Timestamped Coach Comments
+      match /coachNotes/{noteId} {
+        allow get: if isValidId(userId) && isOwner(userId) && isValidId(noteId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId) && isOwner(userId) && isValidId(noteId) && isValidCoachNote(incoming());
+        allow update: if false;
+        allow delete: if isValidId(userId) && isOwner(userId) && isValidId(noteId);
+      }
+
+      // Subcollection: Team Roster Players
+      match /roster/{playerId} {
+        allow get: if isValidId(userId) && isOwner(userId) && isValidId(playerId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId) && isOwner(userId) && isValidId(playerId) && isValidRosterPlayer(incoming());
+        allow update: if isValidId(userId) && isOwner(userId) && isValidId(playerId) && isValidRosterPlayer(incoming()) && incoming().userId == existing().userId;
+        allow delete: if isValidId(userId) && isOwner(userId) && isValidId(playerId);
+      }
+    }
+  }
+}
